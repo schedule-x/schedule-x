@@ -100,6 +100,7 @@ export const WeekWrapper: PreactViewComponent = ({ $app, id }) => {
 
               <div
                 className="sx__date-grid"
+                role="group"
                 aria-label={$app.translate('Full day- and multiple day events')}
               >
                 {Object.values(week.value).map((day) => (

@@ -30,6 +30,22 @@ describe('MonthDay component', () => {
     cleanup()
   })
 
+  describe('accessibility', () => {
+    it('should give the labelled day wrapper the group role', () => {
+      const $app = __createAppWithViews__()
+      const day: MonthDayType = {
+        date: Temporal.PlainDate.from('2020-01-01'),
+        events: {},
+        backgroundEvents: [],
+      }
+      renderComponent($app, day)
+
+      const wrapper = document.querySelector('[data-date="2020-01-01"]')
+      expect(wrapper?.getAttribute('role')).toBe('group')
+      expect(wrapper?.getAttribute('aria-label')).toBeTruthy()
+    })
+  })
+
   describe('displaying an event', () => {
     const $app = __createAppWithViews__()
     const eventTitle = 'Event 1'

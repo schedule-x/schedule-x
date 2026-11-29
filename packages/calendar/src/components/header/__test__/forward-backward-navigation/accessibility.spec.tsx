@@ -67,4 +67,14 @@ describe('ForwardBackwardNavigation', () => {
       })
     })
   })
+  it('should give the labelled navigation the group role', () => {
+    const $app = getApp('en-US')
+    renderComponent($app)
+
+    const navigation = document.querySelector(
+      '.sx__forward-backward-navigation'
+    )
+    expect(navigation?.getAttribute('role')).toBe('group')
+    expect(navigation?.getAttribute('aria-live')).toBe('polite')
+  })
 })

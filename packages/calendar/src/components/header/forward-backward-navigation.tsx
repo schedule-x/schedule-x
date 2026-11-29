@@ -84,6 +84,7 @@ export default function ForwardBackwardNavigation() {
     <>
       <div
         className="sx__forward-backward-navigation"
+        role="group"
         aria-label={localizedRange}
         aria-live="polite"
       >

@@ -116,6 +116,7 @@ export default function TimeGridDay({
       onDblClick={(e) =>
         handleOnClick(e, $app.config.callbacks.onDoubleClickDateTime)
       }
+      role="group"
       aria-label={getLocalizedDate(date, $app.config.locale.value)}
       onMouseLeave={() => setMouseDownOnChild(false)}
       onMouseUp={handlePointerUp}
