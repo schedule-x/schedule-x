@@ -43,6 +43,7 @@ import {
   sortEventsByStartAndEnd,
 } from './utils/stateless/events/sort-by-start-date'
 import { AppContext } from './utils/stateful/app-context'
+import { WeekDay } from '@schedule-x/shared/src/enums/time/week-day.enum'
 
 export type {
   CalendarConfig,
@@ -93,4 +94,5 @@ export {
   sortEventsForMonthGrid,
   sortEventsByStartAndEnd,
   AppContext,
+  WeekDay,
 }
