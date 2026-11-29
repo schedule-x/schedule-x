@@ -60,9 +60,11 @@ const monthlyIteratorByday = (dtstart: string, options: RRuleOptions) => {
 
   return {
     next() {
+      const firstDayOfMonth = `${currentDate.slice(0, 8)}01`
+
       if (
         !isCountReached(allDateTimes.length, options.count) &&
-        !isDatePastUntil(currentDate, options.until)
+        !isDatePastUntil(firstDayOfMonth, options.until)
       ) {
         const candidates = getMonthlyBydayCandidates(
           currentDate,
@@ -82,7 +84,7 @@ const monthlyIteratorByday = (dtstart: string, options: RRuleOptions) => {
       }
 
       if (
-        isDatePastUntil(currentDate, options.until) ||
+        isDatePastUntil(firstDayOfMonth, options.until) ||
         isCountReached(allDateTimes.length, options.count)
       ) {
         return { done: true, value: allDateTimes }
