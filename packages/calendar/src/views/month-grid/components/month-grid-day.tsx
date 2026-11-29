@@ -193,6 +193,7 @@ export default function MonthGridDay({ day, isFirstWeek, isLastWeek }: props) {
         $app.config.callbacks.onClickDate &&
         $app.config.callbacks.onClickDate(day.date, e)
       }
+      role="group"
       aria-label={getLocalizedDate(day.date, $app.config.locale.value)}
       onDblClick={(e) => $app.config.callbacks.onDoubleClickDate?.(day.date, e)}
       onMouseDown={handleMouseDown}

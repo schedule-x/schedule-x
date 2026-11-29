@@ -104,4 +104,24 @@ describe('Week view', () => {
       expect(focusedEvent?.textContent).toContain('11:00 AM')
     })
   })
+  describe('Labelled containers', () => {
+    it('should give the labelled date grid and day columns the group role', () => {
+      const $app = __createAppWithViews__({
+        defaultView: InternalViewName.Week,
+        selectedDate: Temporal.PlainDate.from('2021-01-01'),
+      })
+      renderComponent($app)
+
+      const dateGrid = document.querySelector('.sx__date-grid')
+      expect(dateGrid?.getAttribute('role')).toBe('group')
+      expect(dateGrid?.getAttribute('aria-label')).toBeTruthy()
+
+      const timeGridDays = document.querySelectorAll('.sx__time-grid-day')
+      expect(timeGridDays.length).toBe(7)
+      timeGridDays.forEach((day) => {
+        expect(day.getAttribute('role')).toBe('group')
+        expect(day.getAttribute('aria-label')).toBeTruthy()
+      })
+    })
+  })
 })
