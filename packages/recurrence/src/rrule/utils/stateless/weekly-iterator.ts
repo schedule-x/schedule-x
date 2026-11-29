@@ -13,10 +13,11 @@ const weeklyIterator = (dtstart: string, rruleOptions: RRuleOptions) => {
   ]
   let currentDate = dtstart
   const allDateTimes: string[] = []
+  // RFC5545: WKST defaults to MO
   const firstDayOfWeek = (
     rruleOptions.wkst
       ? ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'].indexOf(rruleOptions.wkst)
-      : 0
+      : 1
   ) as 0 | 1 | 2 | 3 | 4 | 5 | 6
 
   return {

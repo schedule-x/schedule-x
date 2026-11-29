@@ -100,4 +100,39 @@ describe('RRule', () => {
       ])
     })
   })
+
+  describe('yearly recurrence starting on February 29th', () => {
+    it('should skip years without a February 29th instead of rolling over to March 1st', () => {
+      const options: RRuleOptionsExternal = {
+        freq: RRuleFreq.YEARLY,
+        count: 3,
+      }
+
+      const result = new RRule(options, '2024-02-29').getRecurrences()
+
+      expect(result.map((r) => r.start)).toEqual([
+        '2024-02-29',
+        '2028-02-29',
+        '2032-02-29',
+      ])
+    })
+
+    it('should skip years without a February 29th for timed events with until', () => {
+      const options: RRuleOptionsExternal = {
+        freq: RRuleFreq.YEARLY,
+        until: '2030-01-01',
+      }
+
+      const result = new RRule(
+        options,
+        '2024-02-29 10:00',
+        '2024-02-29 11:00'
+      ).getRecurrences()
+
+      expect(result).toEqual([
+        { start: '2024-02-29 10:00', end: '2024-02-29 11:00' },
+        { start: '2028-02-29 10:00', end: '2028-02-29 11:00' },
+      ])
+    })
+  })
 })

@@ -168,4 +168,26 @@ describe('RRule', () => {
       ])
     })
   })
+
+  describe('default week start (RFC 5545: WKST defaults to MO)', () => {
+    it('should place Sundays in the Monday-started week when wkst is not set', () => {
+      const options: RRuleOptionsExternal = {
+        freq: RRuleFreq.WEEKLY,
+        interval: 2,
+        byday: ['SU', 'MO', 'WE'],
+        count: 6,
+      }
+
+      const result = new RRule(options, '2023-07-24').getRecurrences()
+
+      expect(result.map((r) => r.start)).toEqual([
+        '2023-07-24',
+        '2023-07-26',
+        '2023-07-30',
+        '2023-08-07',
+        '2023-08-09',
+        '2023-08-13',
+      ])
+    })
+  })
 })

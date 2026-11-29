@@ -45,6 +45,7 @@ const calculateNextYearlyBydayOccurrence = (
 const yearlyIterator = (dtstart: string, rruleOptions: RRuleOptions) => {
   const allDateTimes: string[] = []
   let currentDate = dtstart
+  let yearsFromStart = 0
 
   return {
     next() {
@@ -69,8 +70,11 @@ const yearlyIterator = (dtstart: string, rruleOptions: RRuleOptions) => {
           rruleOptions
         )
       } else {
-        // Default behavior: add years to the same date
-        currentDate = __deprecated__addYears(currentDate, rruleOptions.interval)
+        // Default behavior: same month and day, skipping years where that date doesn't exist (e.g. Feb 29)
+        do {
+          yearsFromStart += rruleOptions.interval
+          currentDate = __deprecated__addYears(dtstart, yearsFromStart)
+        } while (currentDate.slice(5, 10) !== dtstart.slice(5, 10))
       }
 
       return { done: false, value: allDateTimes }
