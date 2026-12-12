@@ -42,7 +42,7 @@
         "@uiw/codemirror-theme-github": "^4.21.21",
         "@uiw/react-codemirror": "^4.21.21",
         "motion": "^12.0.0",
-        "mongodb": "^6.8.0",
+        "mongodb": "^7.0.0",
         "next": "^15.3.3",
         "nextra": "^4.2.17",
         "nextra-theme-docs": "^4.2.17",
