@@ -11,7 +11,7 @@ import {
   getViewSelectionElement,
   isDropdownOpen,
 } from '../../../../utils/stateless/testing/page-objects/view-selection'
-import { cleanup, render, waitFor } from '@testing-library/preact'
+import { cleanup, render, screen, waitFor } from '@testing-library/preact'
 import { __createAppWithViews__ } from '../../../../utils/stateless/testing/__create-app-with-views__'
 import CalendarWrapper from '../../../calendar-wrapper'
 import { afterEach, beforeEach, vi } from 'vitest'
@@ -23,6 +23,15 @@ describe('ViewSelection', () => {
 
   afterEach(() => {
     cleanup()
+  })
+
+  it('should include the visible view in its accessible name', () => {
+    renderComponent()
+    const selectElement = getViewSelectionElement()
+    expect(selectElement.textContent).toContain('Week')
+    expect(
+      screen.getByRole('button', { name: 'View Week' })
+    ).toBe(selectElement)
   })
 
   describe('Navigating it by keyboard', () => {

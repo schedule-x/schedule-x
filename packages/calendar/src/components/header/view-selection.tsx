@@ -11,6 +11,7 @@ export default function ViewSelection() {
   const $app = useContext(AppContext)
   const viewSelectId = randomStringId()
   const viewLabelId = randomStringId()
+  const selectedViewLabelId = randomStringId()
 
   const [availableViews, setAvailableViews] = useState<View[]>([])
 
@@ -126,13 +127,12 @@ export default function ViewSelection() {
       <button
         id={viewSelectId}
         type="button"
-        aria-describedby={viewLabelId}
-        aria-label={$app.translate('Select View')}
+        aria-labelledby={`${viewLabelId} ${selectedViewLabelId}`}
         className="sx__view-selection-selected-item sx__ripple"
         onClick={() => setIsOpen(!isOpen)}
         onKeyDown={handleSelectedViewKeyDown}
       >
-        {selectedViewLabel}
+        <span id={selectedViewLabelId}>{selectedViewLabel}</span>
         <img className="sx__view-selection-chevron" src={chevronIcon} alt="" />
       </button>
       {isOpen && (
