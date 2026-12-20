@@ -1,5 +1,5 @@
 import { PreactViewComponent } from '@schedule-x/shared/src/types/calendar/preact-view-component'
-import { useEffect } from 'preact/hooks'
+import { useEffect, useRef } from 'preact/hooks'
 import { createAgendaMonth } from '../utils/stateless/create-agenda-month'
 import MonthAgendaWeek from './month-agenda-week'
 import MonthAgendaDayNames from './month-agenda-day-names'
@@ -17,7 +17,10 @@ export const MonthAgendaWrapper: PreactViewComponent = ({ $app, id }) => {
   )
   const selectedMonth = $app.datePickerState.selectedDate.value.month
 
+  const wrapperRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
+    if (!wrapperRef.current) return
+
     const observer = new MutationObserver((mutations) => {
       mutations.forEach((mutation) => {
         const mutatedElement = mutation.target as HTMLElement
@@ -25,8 +28,7 @@ export const MonthAgendaWrapper: PreactViewComponent = ({ $app, id }) => {
           mutatedElement.focus()
       })
     })
-    const monthViewElement = document.getElementById(id) as HTMLElement
-    observer.observe(monthViewElement, {
+    observer.observe(wrapperRef.current, {
       childList: true,
       subtree: true,
       attributes: true,
@@ -37,7 +39,7 @@ export const MonthAgendaWrapper: PreactViewComponent = ({ $app, id }) => {
 
   return (
     <AppContext.Provider value={$app}>
-      <div id={id} className="sx__month-agenda-wrapper">
+      <div ref={wrapperRef} id={id} className="sx__month-agenda-wrapper">
         <MonthAgendaDayNames week={agenda.weeks[0]} />
 
         <div className="sx__month-agenda-weeks">

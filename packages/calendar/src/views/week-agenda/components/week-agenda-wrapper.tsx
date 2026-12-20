@@ -1,5 +1,5 @@
 import { PreactViewComponent } from '@schedule-x/shared/src/types/calendar/preact-view-component'
-import { useEffect } from 'preact/hooks'
+import { useEffect, useRef } from 'preact/hooks'
 import { createAgendaWeek } from '../../month-agenda/utils/stateless/create-agenda-week'
 import MonthAgendaWeek from '../../month-agenda/components/month-agenda-week'
 import MonthAgendaDayNames from '../../month-agenda/components/month-agenda-day-names'
@@ -12,7 +12,10 @@ import { isSameDay } from '@schedule-x/shared/src/utils/stateless/time/compariso
 export const WeekAgendaWrapper: PreactViewComponent = ({ $app, id }) => {
   const agenda = useAgenda($app, createAgendaWeek)
 
+  const wrapperRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
+    if (!wrapperRef.current) return
+
     const observer = new MutationObserver((mutations) => {
       mutations.forEach((mutation) => {
         const mutatedElement = mutation.target as HTMLElement
@@ -20,8 +23,7 @@ export const WeekAgendaWrapper: PreactViewComponent = ({ $app, id }) => {
           mutatedElement.focus()
       })
     })
-    const viewElement = document.getElementById(id) as HTMLElement
-    observer.observe(viewElement, {
+    observer.observe(wrapperRef.current, {
       childList: true,
       subtree: true,
       attributes: true,
@@ -32,7 +34,11 @@ export const WeekAgendaWrapper: PreactViewComponent = ({ $app, id }) => {
 
   return (
     <AppContext.Provider value={$app}>
-      <div id={id} className="sx__month-agenda-wrapper sx__week-agenda-wrapper">
+      <div
+        ref={wrapperRef}
+        id={id}
+        className="sx__month-agenda-wrapper sx__week-agenda-wrapper"
+      >
         <div className="sx__week-agenda-header">
           <MonthAgendaDayNames week={agenda.weeks[0]} />
 

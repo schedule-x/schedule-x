@@ -62,7 +62,7 @@ export type ViewConfig<FrameworkComponent = PreactViewComponent> = {
 export type View<FrameworkComponent = PreactViewComponent> =
   ViewConfig<FrameworkComponent> & {
     render(onElement: HTMLElement, $app: CalendarAppSingleton): void
-    destroy(): void
+    destroy(onElement?: HTMLElement): void
     renderHeader?(onElement: HTMLElement, $app: CalendarAppSingleton): void
     destroyHeader?(): void
   }
