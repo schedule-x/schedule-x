@@ -1,5 +1,7 @@
 import { arEG } from './locales/ar-EG'
+import { bnBD } from './locales/bn-BD'
 import { datePickerArEG } from './locales/ar-EG/date-picker'
+import { datePickerBnBD } from './locales/bn-BD/date-picker'
 import { deDE } from './locales/de-DE'
 import { datePickerDeDE } from './locales/de-DE/date-picker'
 import { enUS } from './locales/en-US'
@@ -112,7 +114,8 @@ const translations = {
   fiFI,
   roRO,
   faIR,
-  arEG,
+  arEG, 
+  bnBD,
 }
 
 const datePickerTranslations = {
@@ -153,6 +156,7 @@ const datePickerTranslations = {
   heIL: datePickerHeIL,
   faIR: datePickerFaIR,
   arEG: datePickerArEG,
+  bnBD: datePickerBnBD,
 }
 
 export {
@@ -196,4 +200,6 @@ export {
   heIL,
   faIR,
   arEG,
-}
+
+  bnBD,
+    }
