@@ -30,6 +30,12 @@ const resolveBymonthday = (
   return undefined
 }
 
+const isValidBymonthday = (bymonthday: number) =>
+  Number.isInteger(bymonthday) &&
+  bymonthday !== 0 &&
+  bymonthday >= -31 &&
+  bymonthday <= 31
+
 const monthlyIteratorBymonthday = (dtstart: string, options: RRuleOptions) => {
   const start = toIntegers(dtstart)
   const bymonthday = options.bymonthday ?? start.date
@@ -39,10 +45,17 @@ const monthlyIteratorBymonthday = (dtstart: string, options: RRuleOptions) => {
 
   return {
     next() {
+      if (!isValidBymonthday(bymonthday)) {
+        return { done: true, value: allDateTimes }
+      }
+
       while (!isCountReached(allDateTimes.length, options.count)) {
         const cursor = new Date(start.year, start.month + monthsFromStart, 1)
         const year = cursor.getFullYear()
         const month = cursor.getMonth()
+        const monthStart = formatDateTimeFromString(dtstart, year, month, 1)
+        if (isDatePastUntil(monthStart, options.until)) break
+
         const day = resolveBymonthday(year, month, bymonthday)
         monthsFromStart += interval
 
@@ -176,7 +189,7 @@ export const monthlyIteratorResult = (
 
     return result.value
   } else {
-    if (!options.bymonthday) {
+    if (options.bymonthday === undefined) {
       options.bymonthday = toIntegers(dtstart).date
     }
 

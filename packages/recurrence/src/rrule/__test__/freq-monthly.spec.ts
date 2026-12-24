@@ -485,5 +485,36 @@ describe('RRule', () => {
         },
       ])
     })
+
+    it('should return no recurrences for out-of-range BYMONTHDAY values', () => {
+      for (const bymonthday of [0, 32, -32]) {
+        const rrule = new RRule(
+          {
+            freq: RRuleFreq.MONTHLY,
+            bymonthday,
+            count: 3,
+          },
+          '2026-01-15 08:15',
+          '2026-01-15 09:00'
+        )
+
+        expect(rrule.getRecurrences()).toEqual([])
+      }
+    })
+
+    it('should stop at until when skipped months never contain BYMONTHDAY', () => {
+      const rrule = new RRule(
+        {
+          freq: RRuleFreq.MONTHLY,
+          bymonthday: 31,
+          interval: 12,
+          until: '2028-12-31 08:15',
+        },
+        '2026-02-01 08:15',
+        '2026-02-01 09:00'
+      )
+
+      expect(rrule.getRecurrences()).toEqual([])
+    })
   })
 })
