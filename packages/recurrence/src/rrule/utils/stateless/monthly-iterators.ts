@@ -5,51 +5,71 @@ import { __deprecated__addMonthsToDateOrDatetime } from '@schedule-x/shared/src/
 import { formatDateTimeFromString } from './date-formatting'
 import { parseBydaySpec, getWeekdayOccurrencesInMonth } from './weekday-utils'
 
+const lastDayOfMonth = (year: number, month: number) =>
+  new Date(year, month + 1, 0).getDate()
+
+// RFC 5545: a positive BYMONTHDAY is that day of the month; a negative one
+// counts back from the end (-1 is the last day). Months without that day
+// (29–31, or -1 beyond the month) have no occurrence.
+const resolveBymonthday = (
+  year: number,
+  month: number,
+  bymonthday: number
+): number | undefined => {
+  const daysInMonth = lastDayOfMonth(year, month)
+
+  if (bymonthday > 0) {
+    return bymonthday <= daysInMonth ? bymonthday : undefined
+  }
+
+  if (bymonthday < 0) {
+    const day = daysInMonth + bymonthday + 1
+    return day >= 1 ? day : undefined
+  }
+
+  return undefined
+}
+
+const isValidBymonthday = (bymonthday: number) =>
+  Number.isInteger(bymonthday) &&
+  bymonthday !== 0 &&
+  bymonthday >= -31 &&
+  bymonthday <= 31
+
 const monthlyIteratorBymonthday = (dtstart: string, options: RRuleOptions) => {
-  let currentDate = dtstart
+  const start = toIntegers(dtstart)
+  const bymonthday = options.bymonthday ?? start.date
+  const interval = options.interval > 0 ? options.interval : 1
   const allDateTimes: string[] = []
+  let monthsFromStart = 0
 
   return {
     next() {
-      if (
-        !isCountReached(allDateTimes.length, options.count) &&
-        !isDatePastUntil(currentDate, options.until)
-      ) {
-        allDateTimes.push(currentDate)
-      }
-
-      if (
-        isDatePastUntil(currentDate, options.until) ||
-        isCountReached(allDateTimes.length, options.count)
-      ) {
+      if (!isValidBymonthday(bymonthday)) {
         return { done: true, value: allDateTimes }
       }
 
-      const nextCurrentDateCandidate = __deprecated__addMonthsToDateOrDatetime(
-        currentDate,
-        options.interval
-      )
-      let currentIntervalCandidate = options.interval
-      let { date: nextMonthDateCandidate } = toIntegers(
-        nextCurrentDateCandidate
-      )
+      while (!isCountReached(allDateTimes.length, options.count)) {
+        const cursor = new Date(start.year, start.month + monthsFromStart, 1)
+        const year = cursor.getFullYear()
+        const month = cursor.getMonth()
+        const monthStart = formatDateTimeFromString(dtstart, year, month, 1)
+        if (isDatePastUntil(monthStart, options.until)) break
 
-      while (nextMonthDateCandidate !== options.bymonthday) {
-        currentIntervalCandidate += options.interval
-        nextMonthDateCandidate = toIntegers(
-          __deprecated__addMonthsToDateOrDatetime(
-            currentDate,
-            currentIntervalCandidate
-          )
-        ).date
+        const day = resolveBymonthday(year, month, bymonthday)
+        monthsFromStart += interval
+
+        if (day === undefined) continue
+
+        const occurrence = formatDateTimeFromString(dtstart, year, month, day)
+        if (occurrence < dtstart) continue
+        if (isDatePastUntil(occurrence, options.until)) break
+
+        allDateTimes.push(occurrence)
+        return { done: false, value: allDateTimes }
       }
 
-      currentDate = __deprecated__addMonthsToDateOrDatetime(
-        currentDate,
-        currentIntervalCandidate
-      )
-
-      return { done: false, value: allDateTimes }
+      return { done: true, value: allDateTimes }
     },
   }
 }
@@ -169,7 +189,7 @@ export const monthlyIteratorResult = (
 
     return result.value
   } else {
-    if (!options.bymonthday) {
+    if (options.bymonthday === undefined) {
       options.bymonthday = toIntegers(dtstart).date
     }
 
