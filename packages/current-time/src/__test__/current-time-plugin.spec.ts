@@ -10,6 +10,42 @@ import { waitFor } from '@testing-library/preact'
 import { assertIsDIV } from '../../../../libs/assertions/src'
 
 describe('CurrentTimePlugin', () => {
+  it('keeps the full-width indicator in the calendar that enabled it', async () => {
+    const app = __createAppWithViews__()
+    const otherGrid = document.createElement('div')
+    const grid = document.createElement('div')
+    otherGrid.className = 'sx__week-grid'
+    grid.className = 'sx__week-grid'
+    const wrapper = document.createElement('div')
+    wrapper.appendChild(grid)
+    app.elements.calendarWrapper = wrapper
+    const underTest = createCurrentTimePlugin({ fullWeekWidth: true })
+    document.body.append(otherGrid, wrapper)
+
+    try {
+      underTest.onRender(app)
+      const today = document.createElement('div')
+      today.dataset.timeGridDate = Temporal.Now.plainDateISO(
+        app.config.timezone.value
+      ).toString()
+      grid.appendChild(today)
+
+      await waitFor(() => {
+        expect(
+          today.querySelector('.sx__current-time-indicator')
+        ).not.toBeNull()
+      })
+
+      const selector = '.sx__current-time-indicator-full-week'
+      expect(grid.querySelector(selector)).not.toBeNull()
+      expect(otherGrid.querySelector(selector)).toBeNull()
+    } finally {
+      underTest.destroy()
+      wrapper.remove()
+      otherGrid.remove()
+    }
+  })
+
   describe('Initializing the plugin when a week is displayed that is not now', () => {
     it('should not create a current time-indicator', async () => {
       const app = __createAppWithViews__()
