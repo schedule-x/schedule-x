@@ -87,7 +87,7 @@ class CurrentTimePluginImpl implements CurrentTimePlugin {
     const fullWeekTimeIndicator = document.createElement('div')
     fullWeekTimeIndicator.classList.add('sx__current-time-indicator-full-week')
     fullWeekTimeIndicator.style.top = top
-    const weekGridWrapper = document.querySelector('.sx__week-grid')
+    const weekGridWrapper = this.currentTimeIndicator?.closest('.sx__week-grid')
 
     const existingFullWeekIndicator = weekGridWrapper?.querySelector(
       '.sx__current-time-indicator-full-week'
