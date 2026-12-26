@@ -43,7 +43,12 @@ class PreactView implements View {
     )
   }
 
-  destroy(): void {
+  destroy(onElement?: HTMLElement): void {
+    if (onElement) {
+      renderPreact(null, onElement)
+      return
+    }
+
     const el = document.getElementById(this.randomId)
     if (el) {
       el.remove()

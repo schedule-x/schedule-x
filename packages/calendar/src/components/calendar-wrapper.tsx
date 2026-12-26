@@ -1,10 +1,9 @@
 import ViewHeader from './header/view-header'
 import CalendarAppSingleton from '@schedule-x/shared/src/interfaces/calendar/calendar-app-singleton'
 import { AppContext } from '../utils/stateful/app-context'
-import { useEffect, useState } from 'preact/hooks'
+import { useEffect, useRef, useState } from 'preact/hooks'
 import { View } from '@schedule-x/shared/src/types/calendar/view'
 import { randomStringId } from '@schedule-x/shared/src/utils/stateless/strings/random'
-import { setWrapperElement } from '../utils/stateless/dom/set-wrapper-element'
 import { handleWindowResize } from '../utils/stateless/dom/handle-window-resize'
 import useWrapperClasses from '../utils/stateful/hooks/use-wrapper-classes'
 import useFetchEvents from '../utils/stateful/hooks/use-fetch-events'
@@ -20,13 +19,15 @@ type props = {
 }
 
 export default function CalendarWrapper({ $app }: props) {
-  const calendarId = randomStringId()
-  const viewContainerId = randomStringId()
+  const [calendarId] = useState(randomStringId)
+  const [viewContainerId] = useState(randomStringId)
+  const wrapperRef = useRef<HTMLDivElement>(null)
+  const viewContainerRef = useRef<HTMLDivElement>(null)
 
   useFetchEvents($app)
 
   useEffect(() => {
-    setWrapperElement($app, calendarId)
+    $app.elements.calendarWrapper = wrapperRef.current ?? undefined
     initPlugins($app)
 
     if ($app.config.callbacks?.onRender) {
@@ -56,11 +57,16 @@ export default function CalendarWrapper({ $app }: props) {
     const newView = $app.config.views.value.find(
       (view) => view.name === $app.calendarState.view.value
     )
-    const viewElement = document.getElementById(viewContainerId)
+    const viewElement = viewContainerRef.current
 
-    if (!newView || !viewElement || newView.name === currentView?.name) return
+    if (
+      !newView ||
+      !viewElement?.isConnected ||
+      newView.name === currentView?.name
+    )
+      return
 
-    if (currentView) currentView.destroy()
+    currentView?.destroy(viewElement)
     setCurrentView(newView)
     newView.render(viewElement, $app)
   })
@@ -96,7 +102,11 @@ export default function CalendarWrapper({ $app }: props) {
 
   return (
     <>
-      <div className={wrapperClasses.join(' ')} id={calendarId}>
+      <div
+        className={wrapperClasses.join(' ')}
+        id={calendarId}
+        ref={wrapperRef}
+      >
         <div className={'sx__calendar'}>
           <AppContext.Provider value={$app}>
             <ViewHeader $app={$app} view={currentView} />
@@ -104,6 +114,7 @@ export default function CalendarWrapper({ $app }: props) {
             <div
               className={['sx__view-container', transitionClass].join(' ')}
               id={viewContainerId}
+              ref={viewContainerRef}
             ></div>
 
             {$app.config.plugins.eventModal &&

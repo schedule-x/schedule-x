@@ -6,9 +6,11 @@ import {
   beforeEach,
   afterEach,
 } from '@schedule-x/shared/src/utils/stateless/testing/unit/unit-testing-library.impl'
-import { createCalendar } from '../factory'
+import { createCalendar, createCalendarAppSingleton } from '../factory'
 import { viewMonthGrid } from '../views/month-grid'
-import { cleanup, waitFor } from '@testing-library/preact'
+import { createViewMonthAgenda } from '../views/month-agenda'
+import { createViewWeekAgenda } from '../views/week-agenda'
+import { act, cleanup, waitFor } from '@testing-library/preact'
 import CalendarApp from '../calendar.app'
 import { vi } from 'vitest'
 
@@ -197,6 +199,64 @@ describe('CalendarApp', () => {
       })
     })
   })
+
+  it.each([createViewMonthAgenda(), createViewWeekAgenda()])(
+    'switches to $name inside a shadow root without removing the other calendar',
+    async (agenda) => {
+      const host = document.body.appendChild(document.createElement('div'))
+      const root = host.attachShadow({ mode: 'closed' })
+      const container = root.appendChild(document.createElement('div'))
+      const otherContainer = document.body.appendChild(
+        document.createElement('div')
+      )
+      const other = createCalendar({ views: [viewMonthGrid] })
+      const $app = createCalendarAppSingleton(
+        { views: [viewMonthGrid, agenda], isResponsive: false },
+        []
+      )
+      const calendar = new CalendarApp($app)
+
+      try {
+        act(() => {
+          other.render(otherContainer)
+          calendar.render(container)
+        })
+        await waitFor(() => {
+          expect(root.querySelector('.sx__month-grid-day')).not.toBeNull()
+          expect(
+            otherContainer.querySelector('.sx__month-grid-day')
+          ).not.toBeNull()
+          expect($app.elements.calendarWrapper).toBe(
+            root.querySelector('.sx__calendar-wrapper')
+          )
+        })
+
+        const wrapper = $app.elements.calendarWrapper!
+        const viewContainer = wrapper.querySelector('.sx__view-container')!
+        const wrapperId = wrapper.id
+        const viewContainerId = viewContainer.id
+
+        $app.calendarState.setView(
+          agenda.name,
+          $app.datePickerState.selectedDate.value
+        )
+        await waitFor(() => {
+          expect(root.querySelector('.sx__month-agenda-day')).not.toBeNull()
+        })
+        expect(root.querySelector('.sx__month-grid-day')).toBeNull()
+        expect(root.getElementById(wrapperId)).toBe(wrapper)
+        expect(root.getElementById(viewContainerId)).toBe(viewContainer)
+        expect(
+          otherContainer.querySelector('.sx__month-grid-day')
+        ).not.toBeNull()
+      } finally {
+        calendar.destroy()
+        other.destroy()
+        host.remove()
+        otherContainer.remove()
+      }
+    }
+  )
 
   describe('calling calendar lifecycle methods', () => {
     it('should call the beforeRender method', () => {
