@@ -19,8 +19,8 @@ type props = {
 }
 
 export default function CalendarWrapper({ $app }: props) {
-  const calendarId = randomStringId()
-  const viewContainerId = randomStringId()
+  const [calendarId] = useState(randomStringId)
+  const [viewContainerId] = useState(randomStringId)
   const wrapperRef = useRef<HTMLDivElement>(null)
   const viewContainerRef = useRef<HTMLDivElement>(null)
 

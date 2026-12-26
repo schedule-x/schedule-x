@@ -231,6 +231,11 @@ describe('CalendarApp', () => {
           )
         })
 
+        const wrapper = $app.elements.calendarWrapper!
+        const viewContainer = wrapper.querySelector('.sx__view-container')!
+        const wrapperId = wrapper.id
+        const viewContainerId = viewContainer.id
+
         $app.calendarState.setView(
           agenda.name,
           $app.datePickerState.selectedDate.value
@@ -239,6 +244,8 @@ describe('CalendarApp', () => {
           expect(root.querySelector('.sx__month-agenda-day')).not.toBeNull()
         })
         expect(root.querySelector('.sx__month-grid-day')).toBeNull()
+        expect(root.getElementById(wrapperId)).toBe(wrapper)
+        expect(root.getElementById(viewContainerId)).toBe(viewContainer)
         expect(
           otherContainer.querySelector('.sx__month-grid-day')
         ).not.toBeNull()
