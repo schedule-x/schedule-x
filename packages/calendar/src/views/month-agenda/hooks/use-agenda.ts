@@ -21,10 +21,10 @@ export function useAgenda(
 ): Agenda {
   const getAgenda = () => {
     const filteredEvents = $app.calendarEvents.filterPredicate.value
-      ? $app.calendarEvents.list.value.filter(
+      ? $app.calendarEvents.listForView.value.filter(
           $app.calendarEvents.filterPredicate.value
         )
-      : $app.calendarEvents.list.value
+      : $app.calendarEvents.listForView.value
 
     return positionEventsInAgenda(
       createGrid(
@@ -43,7 +43,7 @@ export function useAgenda(
     setAgenda(getAgenda())
   }, [
     $app.datePickerState.selectedDate.value,
-    $app.calendarEvents.list.value,
+    $app.calendarEvents.listForView.value,
     $app.calendarEvents.filterPredicate.value,
   ])
 

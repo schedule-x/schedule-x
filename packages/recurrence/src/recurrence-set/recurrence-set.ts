@@ -55,17 +55,7 @@ export class RecurrenceSet {
     const exdateMap = new Map<string, boolean>()
 
     exdate.forEach((date) => {
-      const parsedDate = parseRFC5545ToSX(date)
-
-      /**
-       * If the exdate is the same as the dtstart,
-       * we can't remove it anyways.
-       */
-      if (parsedDate === this.dtstart) {
-        return
-      }
-
-      exdateMap.set(parsedDate, true)
+      exdateMap.set(parseRFC5545ToSX(date), true)
     })
 
     return exdateMap

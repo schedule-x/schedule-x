@@ -15,6 +15,20 @@ import { CalendarAppSingleton } from '@schedule-x/shared/src'
 import { DateRange } from '@schedule-x/shared/src/types/date-range'
 import { BackgroundEvent } from '@schedule-x/shared/src/interfaces/calendar/background-event'
 
+// Copies have already passed through RecurrenceSet's EXDATE filter. The
+// original stays in the event store even when its first occurrence is hidden.
+export const isStartExcluded = (
+  event: CalendarEventInternal | AugmentedBackgroundEvent
+): boolean => {
+  if (event.isCopy) return false
+  const { rrule, exdate } =
+    '_getForeignProperties' in event ? event._getForeignProperties() : event
+  if (!rrule || !Array.isArray(exdate) || !exdate.length) return false
+
+  const start = parseRFC5545ToSX(parseTemporalToRFC5545(event.start))
+  return exdate.some((date) => parseRFC5545ToSX(date) === start)
+}
+
 export const createRecurrencesForEvent = (
   $app: CalendarAppSingleton,
   calendarEvent: CalendarEventInternal,
