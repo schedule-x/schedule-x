@@ -9,6 +9,7 @@ import { EventsFacadeImpl } from './util/stateful/events-facade'
 import {
   createRecurrencesForBackgroundEvent,
   createRecurrencesForEvent,
+  isStartExcluded,
 } from './util/stateless/create-recurrences-for-event'
 import { ResizeUpdater } from './util/stateful/resize-updater'
 import { definePlugin } from '@schedule-x/shared/src/utils/stateless/calendar/define-plugin'
@@ -20,6 +21,7 @@ import { parseBydaySpec } from '@schedule-x/recurrence/src/rrule/utils/stateless
 
 class EventRecurrencePluginImpl implements EventRecurrencePlugin {
   name: string = PluginName.EventRecurrence
+  isStartExcluded = isStartExcluded
 
   private $app: CalendarAppSingleton | null = null
   private range: DateRange | null = null
@@ -96,8 +98,7 @@ class EventRecurrencePluginImpl implements EventRecurrencePlugin {
     $app.calendarEvents.list.value.forEach((event) => {
       const rrule = event._getForeignProperties().rrule as string | undefined
       const exdate = event._getForeignProperties().exdate as
-        | string[]
-        | undefined
+        string[] | undefined
 
       if (rrule && this.validateRrule(event, rrule)) {
         recurrencesToCreate.push(

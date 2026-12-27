@@ -26,10 +26,10 @@ export const WeekWrapper: PreactViewComponent = ({ $app, id }) => {
 
     let newWeek = createWeek($app)
     const filteredEvents = $app.calendarEvents.filterPredicate.value
-      ? $app.calendarEvents.list.value.filter(
+      ? $app.calendarEvents.listForView.value.filter(
           $app.calendarEvents.filterPredicate.value
         )
-      : $app.calendarEvents.list.value
+      : $app.calendarEvents.listForView.value
     const { dateGridEvents, timeGridEvents } =
       sortEventsForWeekView(filteredEvents)
     newWeek = positionInDateGrid(
@@ -67,7 +67,7 @@ export const WeekWrapper: PreactViewComponent = ({ $app, id }) => {
       }
 
       day.backgroundEvents = filterByRange(
-        $app.calendarEvents.backgroundEvents.value,
+        $app.calendarEvents.backgroundEventsForView.value,
         {
           start: rangeStartDateTime,
           end: rangeEndDateTime,

@@ -35,6 +35,7 @@ export const ListWrapper: PreactViewComponent = ({
   $app,
   id,
 }: ListWrapperProps) => {
+  const { listForView } = $app.calendarEvents
   const [daysWithEvents, setDaysWithEvents] = useState<DayWithEvents[]>([])
   const wrapperRef = useRef<HTMLDivElement>(null)
   const { setClickedEvent } = useEventInteractions($app)
@@ -104,7 +105,7 @@ export const ListWrapper: PreactViewComponent = ({
   }
 
   useEffect(() => {
-    const filteredEvents = $app.calendarEvents.list.value.filter((event) => {
+    const filteredEvents = listForView.value.filter((event) => {
       const startDate = dateFromDateTime(event.start.toString())
       const endDate = dateFromDateTime(event.end.toString())
       if (minDate && endDate < minDate) return false
@@ -133,7 +134,7 @@ export const ListWrapper: PreactViewComponent = ({
         scrollPositionBeforeExpansionRef,
       })
     })
-  }, [$app.calendarEvents.list.value])
+  }, [listForView.value])
 
   useEffect(() => {
     const handleScroll = () => {
@@ -199,7 +200,7 @@ export const ListWrapper: PreactViewComponent = ({
           checkAndExpandInfiniteRecurringEvents({
             $app,
             wrapperRef,
-            filteredEvents: $app.calendarEvents.list.value.filter((event) => {
+            filteredEvents: listForView.value.filter((event) => {
               const startDate = dateFromDateTime(event.start.toString())
               const endDate = dateFromDateTime(event.end.toString())
               if (minDate && endDate < minDate) return false

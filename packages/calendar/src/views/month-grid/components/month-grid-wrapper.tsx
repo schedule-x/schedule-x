@@ -13,7 +13,7 @@ export const MonthGridWrapper: PreactViewComponent = ({ $app, id }) => {
   const [month, setMonth] = useState<Month>([])
 
   useSignalEffect(() => {
-    $app.calendarEvents.list.value.forEach((event) => {
+    $app.calendarEvents.listForView.value.forEach((event) => {
       event._eventFragments = {}
     })
     const newMonth = createMonth(
@@ -43,7 +43,7 @@ export const MonthGridWrapper: PreactViewComponent = ({ $app, id }) => {
         })
 
         day.backgroundEvents = filterByRange(
-          $app.calendarEvents.backgroundEvents.value,
+          $app.calendarEvents.backgroundEventsForView.value,
           {
             start: rangeStartDateTime,
             end: rangeEndDateTime,
@@ -53,10 +53,10 @@ export const MonthGridWrapper: PreactViewComponent = ({ $app, id }) => {
       })
     })
     const filteredEvents = $app.calendarEvents.filterPredicate.value
-      ? $app.calendarEvents.list.value.filter(
+      ? $app.calendarEvents.listForView.value.filter(
           $app.calendarEvents.filterPredicate.value
         )
-      : $app.calendarEvents.list.value
+      : $app.calendarEvents.listForView.value
     const sortEvents =
       $app.config.monthGridOptions.value.sortEvents ?? sortEventsForMonthGrid
     setMonth(positionInMonth(newMonth, filteredEvents.sort(sortEvents)))

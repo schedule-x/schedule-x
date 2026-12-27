@@ -37,7 +37,7 @@ describe('Parsing an Exdate string array into a map', () => {
       )
       expect(mappedExdate?.size).toEqual(exdate.length)
     })
-    it('should not affect the dtstart', () => {
+    it('should exclude the first occurrence without changing dtstart', () => {
       const exdate = ['20250615', '20250619']
 
       const rset = new RecurrenceSet({
@@ -47,12 +47,13 @@ describe('Parsing an Exdate string array into a map', () => {
         exdate,
       })
 
-      const mappedExdate = rset.getExdate()
-
-      expect(mappedExdate).toEqual(
-        new Map<string, boolean>([['2025-06-19', true]])
-      )
-      expect(mappedExdate?.size).toEqual(1)
+      expect(rset.getExdate()?.has('2025-06-15')).toBe(true)
+      expect(rset.getDtstart()).toBe('20250615')
+      expect(rset.getRecurrences().map((r) => r.start)).toEqual([
+        '2025-06-16',
+        '2025-06-17',
+        '2025-06-18',
+      ])
     })
   })
   describe('Using datetimes', () => {
@@ -85,7 +86,7 @@ describe('Parsing an Exdate string array into a map', () => {
       )
       expect(mappedExdate?.size).toEqual(exdate.length)
     })
-    it('should not affect the dtstart', () => {
+    it('should exclude the first occurrence without changing dtstart', () => {
       const exdate = ['20250801T150000', '20250822T150000']
 
       const rset = new RecurrenceSet({
@@ -95,12 +96,13 @@ describe('Parsing an Exdate string array into a map', () => {
         exdate,
       })
 
-      const mappedExdate = rset.getExdate()
-
-      expect(mappedExdate).toEqual(
-        new Map<string, boolean>([['2025-08-22 15:00', true]])
-      )
-      expect(mappedExdate?.size).toEqual(1)
+      expect(rset.getExdate()?.has('2025-08-01 15:00')).toBe(true)
+      expect(rset.getDtstart()).toBe('20250801T150000')
+      expect(rset.getRecurrences().map((r) => r.start)).toEqual([
+        '2025-08-08 15:00',
+        '2025-08-15 15:00',
+        '2025-08-29 15:00',
+      ])
     })
   })
 })

@@ -21,10 +21,10 @@ export const YearGridWrapper: PreactViewComponent = ({ $app, id }) => {
 
   useSignalEffect(() => {
     const events = $app.calendarEvents.filterPredicate.value
-      ? $app.calendarEvents.list.value.filter(
+      ? $app.calendarEvents.listForView.value.filter(
           $app.calendarEvents.filterPredicate.value
         )
-      : $app.calendarEvents.list.value
+      : $app.calendarEvents.listForView.value
     const year = createYearGrid(
       $app.datePickerState.selectedDate.value.year,
       $app.config.firstDayOfWeek.value
